@@ -1,0 +1,55 @@
+# ==============================================================================
+# 1. Variáveis de Ambiente e Segredos (NUNCA versionar chaves de API)
+# ==============================================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.toml
+
+# ==============================================================================
+# 2. Banco de Dados Vetorial Local e Dados de Execução
+# ==============================================================================
+chroma_db/
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.bin
+
+# ==============================================================================
+# 3. Documentos e Logs Locais (Evita vazamento de PDFs privados/corporativos)
+# ==============================================================================
+*.pdf
+*.jsonl
+*.log
+
+# ==============================================================================
+# 4. Ambiente Virtual e Cache do Python
+# ==============================================================================
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ==============================================================================
+# 5. Configurações Locais do Streamlit, IDEs e Sistema Operacional
+# ==============================================================================
+.streamlit/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
