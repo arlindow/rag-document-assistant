@@ -22,6 +22,11 @@
    - [8.3. Como combinar RAG + Fine-Tuning + MCP na prática](#83-como-combinar-rag--fine-tuning--mcp-na-prática)
    - [8.4. Roteiro de Evolução deste Projeto](#84-roteiro-de-evolução-deste-projeto)
 9. [Checklist de Validação e Troubleshooting](#9-checklist-de-validação-e-troubleshooting)
+10. [Versionamento, Tags e Releases (SemVer)](#10-versionamento-tags-e-releases-semver)
+    - [10.1. Padrão de Versionamento Adotado (SemVer a partir da v1.0.0)](#101-padrão-de-versionamento-adotado-semver-a-partir-da-v100)
+    - [10.2. Passo a Passo para Gerar e Publicar uma Nova Tag](#102-passo-a-passo-para-gerar-e-publicar-uma-nova-tag)
+    - [10.3. Publicando uma Release no GitHub](#103-publicando-uma-release-no-github)
+    - [10.4. Comandos Úteis de Consulta e Manutenção](#104-comandos-úteis-de-consulta-e-manutenção)
 
 ---
 
@@ -455,4 +460,85 @@ Para transformar este repositório em um laboratório completo para seus estudos
 | **`429 RESOURCE_EXHAUSTED` (Gemini)** | Limite de requisições por minuto (RPM) da camada gratuita atingido | Na indexação, o `add_documents_in_batches` aguarda automaticamente e retoma. No chat, aguarde alguns segundos ou use modelos `flash-lite`. |
 | **`O PDF não contém texto extraível`** | O PDF enviado é composto por imagens escaneadas (sem camada de texto) | O `PyPDFLoader` lê apenas texto selecionável. Para PDFs digitalizados, é necessário pré-processamento com OCR (ex.: `pytesseract`, `rapidocr` ou Gemini Vision). |
 | **Demora excessiva para responder perguntas no chat** | Fila de fallbacks com nomes de modelos inexistentes em `config.py` + falta de cache e streaming | Aplicar as otimizações descritas na [Seção 7](#7-diagnóstico-de-performance-e-próximo-passo-otimização-de-latência). |
+
+---
+
+## 10. Versionamento, Tags e Releases (SemVer)
+
+Para manter um histórico rastreável de cada marco de evolução do **RAG Document Assistant**, o projeto adota **Versionamento Semântico (*Semantic Versioning* — SemVer)** com tags anotadas no Git e Releases no GitHub, iniciando pela versão **`v1.0.0`**.
+
+### 10.1. Padrão de Versionamento Adotado (SemVer a partir da v1.0.0)
+
+Formato padrão das tags: **`vMAJOR.MINOR.PATCH`**
+
+| Componente | Quando incrementar | Exemplo | Cenários típicos neste projeto |
+| :--- | :--- | :--- | :--- |
+| **Versão inicial** | Primeiro marco estável funcional | `v1.0.0` | RAG multi-provedor (OpenAI/Gemini), indexação incremental em lotes, citação de fontes e visualização da base na UI |
+| **`PATCH`** | Correções de bugs, ajustes de segurança ou documentação sem novas funcionalidades | `v1.0.1` | Correção de nomes de modelos/fallbacks, ajustes de erro 429, correções de UI ou documentação |
+| **`MINOR`** | Novas funcionalidades retrocompatíveis | `v1.1.0`, `v1.2.0` | Cache `@st.cache_resource`, streaming (`st.write_stream`), busca híbrida (`BM25`), reranking, histórico conversacional |
+| **`MAJOR`** | Mudanças arquiteturais profundas ou que quebram compatibilidade anterior | `v2.0.0` | Migração da arquitetura para Servidor MCP (`FastMCP`) ou mudança incompatível no formato de coleções/configuração |
+
+> [!TIP]
+> **Alinhamento com o `plan.md`:** Antes de criar qualquer nova tag, garanta que o ciclo da alteração esteja completo — código validado, registro sequencial em `docs/docXX.md`, evidência em `testes/testeN.md` e commit realizado na branch `main`.
+
+### 10.2. Passo a Passo para Gerar e Publicar uma Nova Tag
+
+No terminal PowerShell na raiz do repositório:
+
+**1. Confirme que a branch `main` está limpa e atualizada (todos os commits salvos):**
+```powershell
+git status
+git pull origin main
+```
+
+**2. Crie uma tag anotada** *(recomendada para releases, pois armazena autor, data e resumo do marco)*:
+```powershell
+# Exemplo para a primeira versão estável:
+git tag -a v1.0.0 -m "v1.0.0 - Versão inicial estável do RAG Document Assistant"
+
+# Exemplo para evoluções futuras:
+git tag -a v1.1.0 -m "v1.1.0 - Otimização de latência com cache e streaming"
+```
+
+**3. Verifique a tag criada localmente:**
+```powershell
+git tag -n
+git show v1.0.0 --stat
+```
+
+**4. Envie a tag para o GitHub** *(o `git push` comum envia apenas commits, não envia tags)*:
+```powershell
+git push origin v1.0.0
+```
+*(Para enviar todas as tags locais pendentes de uma só vez, use `git push origin --tags`.)*
+
+### 10.3. Publicando uma Release no GitHub
+
+Após enviar a tag ao repositório remoto, publique a **Release** correspondente para documentar as mudanças e disponibilizar o pacote da versão:
+
+* **Pela interface web do GitHub:**
+  1. Acesse o repositório no GitHub e clique em **Releases** (barra lateral direita).
+  2. Clique em **Draft a new release**.
+  3. Em **Choose a tag**, selecione a tag enviada (ex.: `v1.0.0`).
+  4. Informe o título (ex.: `v1.0.0 - Versão Inicial do RAG Document Assistant`) e clique em **Generate release notes** (ou descreva os principais itens da entrega).
+  5. Clique em **Publish release**.
+
+* **Pelo GitHub CLI (`gh`), caso esteja instalado:**
+  ```powershell
+  gh release create v1.0.0 --title "v1.0.0 - Versão Inicial" --generate-notes
+  ```
+
+### 10.4. Comandos Úteis de Consulta e Manutenção
+
+```powershell
+# Listar todas as tags em ordem decrescente de versão
+git tag --sort=-v:refname
+
+# Ver os commits adicionados desde a última tag (útil para montar notas da próxima release)
+git log v1.0.0..HEAD --oneline
+
+# Corrigir uma tag criada por engano (remover local e remotamente antes de recriar)
+git tag -d v1.0.0
+git push origin --delete v1.0.0
+```
 
